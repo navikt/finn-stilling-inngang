@@ -12,6 +12,18 @@ updates:
           interval: daily
       cooldown:
           default-days: 3
+      groups:
+          minor-og-patch:
+              patterns:
+                  - '*'
+              update-types:
+                  - minor
+                  - patch
+          major:
+              patterns:
+                  - '*'
+              update-types:
+                  - major
 
     - package-ecosystem: npm
       directory: /
@@ -25,11 +37,25 @@ updates:
           nav-packages:
               patterns:
                   - '@navikt/*'
+              update-types:
+                  - minor
+                  - patch
           development-dependencies:
               dependency-type: development
-          patch-updates:
               update-types:
-                  - semver-patch
+                  - minor
+                  - patch
+          minor-og-patch:
+              patterns:
+                  - '*'
+              update-types:
+                  - minor
+                  - patch
+          major:
+              patterns:
+                  - '*'
+              update-types:
+                  - major
 
     - package-ecosystem: npm
       directory: /server
@@ -40,6 +66,17 @@ updates:
       groups:
           development-dependencies:
               dependency-type: development
-          patch-updates:
               update-types:
-                  - semver-patch
+                  - minor
+                  - patch
+          minor-og-patch:
+              patterns:
+                  - '*'
+              update-types:
+                  - minor
+                  - patch
+          major:
+              patterns:
+                  - '*'
+              update-types:
+                  - major
