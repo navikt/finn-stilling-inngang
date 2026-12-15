@@ -1,0 +1,99 @@
+name: Dependabot automerge
+
+on:
+    pull_request:
+        branches: [main]
+
+permissions: {}
+
+concurrency:
+    group: dependabot-automerge-${{ github.event.pull_request.number }}
+    cancel-in-progress: true
+
+jobs:
+    verify:
+        name: Verifiser Dependabot-commiten
+        # 49699333 er GitHub-bruker-ID-en til dependabot[bot].
+        if: >-
+            github.event.sender.id == 49699333
+            && github.event.pull_request.user.login == 'dependabot[bot]'
+            && github.event.pull_request.head.repo.full_name == github.repository
+            && github.event.pull_request.commits == 1
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            pull-requests: read
+        steps:
+            - name: Sjekk at PR-en har én signert Dependabot-commit
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  REPO: ${{ github.repository }}
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+              run: |
+                  set -euo pipefail
+                  commit=$(gh api "repos/$REPO/pulls/$PR_NUMBER/commits?per_page=2" --jq '
+                    if length == 1
+                      and .[0].author.login == "dependabot[bot]"
+                      and .[0].committer.login == "web-flow"
+                      and .[0].commit.verification.verified == true
+                    then .[0].sha
+                    else ""
+                    end')
+                  if [[ -z "$commit" || "$commit" != "$HEAD_SHA" ]]; then
+                    echo "::error::PR-en må ha én signert Dependabot-commit som samsvarer med PR-hodet i hendelsen."
+                    exit 1
+                  fi
+
+    build:
+        name: Bygg PR-en
+        needs: verify
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        permissions:
+            contents: read
+        steps:
+            - name: Hent GitHubs merge-commit for hendelsen
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  ref: ${{ github.sha }}
+                  persist-credentials: false
+            - name: Sjekk PR-hodet i merge-commiten
+              env:
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+              run: |
+                  set -euo pipefail
+                  # Rå commitdata inneholder begge foreldrene også ved grunn checkout.
+                  foreldre=$(git cat-file commit HEAD | sed -n '1,/^$/s/^parent //p')
+                  forelder_moenster=$'^[0-9a-f]+\n'
+                  if [[ -z "$HEAD_SHA" || ! "$foreldre" =~ $forelder_moenster"$HEAD_SHA"$ ]]; then
+                    echo "::error::Merge-commiten inneholder ikke det verifiserte PR-hodet."
+                    exit 1
+                  fi
+            - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+              with:
+                  version: 12.4.1
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+              with:
+                  node-version: 20
+                  registry-url: 'https://npm.pkg.github.com'
+            - name: Installer avhengigheter
+              run: pnpm install --frozen-lockfile
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.DEPENDABOT_READER_TOKEN }}
+            - name: Bygg applikasjonen
+              run: pnpm run build
+            - name: Installer serveravhengigheter
+              working-directory: server
+              run: pnpm install --frozen-lockfile --prod
+
+    automerge:
+        name: Merge Dependabot-oppdateringen
+        needs: build
+        uses: navikt/toi-github-actions-workflows/.github/workflows/dependabot-automerge.yaml@13396a3b4d9ccf0de8150b10c8b912b09cad5030 # v20
+        with:
+            deploy-workflow-filnavn: workflow.yaml
+        permissions:
+            contents: write
+            pull-requests: write
+            actions: write
