@@ -80,7 +80,7 @@ jobs:
             - name: Installer avhengigheter
               run: pnpm install --frozen-lockfile
               env:
-                  NODE_AUTH_TOKEN: ${{ secrets.DEPENDABOT_READER_TOKEN }}
+                  NODE_AUTH_TOKEN: ${{ secrets.READER_TOKEN }}
             - name: Bygg applikasjonen
               run: pnpm run build
             - name: Installer serveravhengigheter
