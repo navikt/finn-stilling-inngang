@@ -14,11 +14,11 @@ jobs:
             image: ${{ steps.docker-build-push.outputs.image }}
             baseimage-digest: ${{ steps.baseimage.outputs.digest }}
         steps:
-            - uses: actions/checkout@v4
-            - uses: pnpm/action-setup@v4
+            - uses: actions/checkout@v7
+            - uses: pnpm/action-setup@v6
               with:
                   version: 12.4.1
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v7
               with:
                   node-version: 20
                   cache: 'pnpm'
@@ -60,8 +60,8 @@ jobs:
             contents: read
             id-token: write
         steps:
-            - uses: actions/checkout@v4
-            - uses: nais/deploy/actions/deploy@v2
+            - uses: actions/checkout@v7
+            - uses: nais/deploy/actions/deploy@v3
               env:
                   CLUSTER: dev-gcp
                   RESOURCE: .nais/app.yaml
@@ -77,8 +77,8 @@ jobs:
             contents: read
             id-token: write
         steps:
-            - uses: actions/checkout@v4
-            - uses: nais/deploy/actions/deploy@v2
+            - uses: actions/checkout@v7
+            - uses: nais/deploy/actions/deploy@v3
               env:
                   CLUSTER: prod-gcp
                   RESOURCE: .nais/app.yaml
@@ -89,7 +89,7 @@ jobs:
         name: Lagre base-image digest
         needs: [build-and-deploy, deploy-til-prod]
         if: ${{ !cancelled() && needs.deploy-til-prod.result == 'success' && needs.build-and-deploy.outputs.baseimage-digest != '' }}
-        uses: navikt/toi-frontend-workflows/.github/workflows/lagre-digest.yaml@v3.6
+        uses: navikt/toi-frontend-workflows/.github/workflows/lagre-digest.yaml@v5
         with:
             image: europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:24
             digest: ${{ needs.build-and-deploy.outputs.baseimage-digest }}
