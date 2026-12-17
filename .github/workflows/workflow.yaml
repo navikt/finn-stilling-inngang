@@ -89,7 +89,7 @@ jobs:
         name: Lagre base-image digest
         needs: [build-and-deploy, deploy-til-prod]
         if: ${{ !cancelled() && needs.deploy-til-prod.result == 'success' && needs.build-and-deploy.outputs.baseimage-digest != '' }}
-        uses: navikt/toi-frontend-workflows/.github/workflows/lagre-digest.yaml@v3.2
+        uses: navikt/toi-frontend-workflows/.github/workflows/lagre-digest.yaml@v3.6
         with:
             image: europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:24
             digest: ${{ needs.build-and-deploy.outputs.baseimage-digest }}
