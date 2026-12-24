@@ -22,7 +22,7 @@ importers:
         version: 7.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4)
+        version: 6.3.1(vite@8.4.5)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -30,11 +30,11 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4
+        specifier: ^8.4.5
+        version: 8.4.5
       vite-plugin-svgr:
         specifier: ^5.2.0
-        version: 5.2.0(typescript@7.1.2)(vite@8.4.4)
+        version: 5.2.0(typescript@7.1.2)(vite@8.4.5)
     devDependencies:
       '@types/react':
         specifier: ^19.3.0
@@ -1171,8 +1171,8 @@ packages:
     peerDependencies:
       vite: '>=3.0.0'
 
-  vite@8.4.4:
-    resolution: {integrity: sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ==}
+  vite@8.4.5:
+    resolution: {integrity: sha512-D1pBGmAqvuYEVw9z3VK+O6fJfBwr5/C8DFo7oTls79y0gf3lLyXI1zGn8T1mQMenZtdcSPtsB6ag0VsX3sLAhA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -1679,10 +1679,10 @@ snapshots:
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
 
-  '@vitejs/plugin-react@6.3.1(vite@8.4.4)':
+  '@vitejs/plugin-react@6.3.1(vite@8.4.5)':
     dependencies:
       '@rolldown/pluginutils': 1.1.2
-      vite: 8.4.4
+      vite: 8.4.5
 
   acorn-jsx@5.3.2(acorn@8.18.0):
     dependencies:
@@ -2201,18 +2201,18 @@ snapshots:
     dependencies:
       punycode: 2.3.1
 
-  vite-plugin-svgr@5.2.0(typescript@7.1.2)(vite@8.4.4):
+  vite-plugin-svgr@5.2.0(typescript@7.1.2)(vite@8.4.5):
     dependencies:
       '@rollup/pluginutils': 5.4.0
       '@svgr/core': 8.1.0(typescript@7.1.2)
       '@svgr/plugin-jsx': 8.1.0(@svgr/core@8.1.0(typescript@7.1.2))
-      vite: 8.4.4
+      vite: 8.4.5
     transitivePeerDependencies:
       - rollup
       - supports-color
       - typescript
 
-  vite@8.4.4:
+  vite@8.4.5:
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
